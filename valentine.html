@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour Elise ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    font-family:'Dancing Script', cursive;
+    color:white;
+    text-align:center;
+}
+
+/* 🌌 FOND GALAXIE */
+.background{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:linear-gradient(-45deg,#1a002b,#3a005f,#5f0a87,#ff4d6d);
+    background-size:400% 400%;
+    animation:gradientMove 12s ease infinite;
+    z-index:-3;
+}
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* ✨ ÉTOILES (points) */
+.star{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    animation:twinkle 3s infinite alternate;
+}
+@keyframes twinkle{
+    from{opacity:0.3;}
+    to{opacity:1;}
+}
+
+/* 🌌 CONSTELLATIONS (lignes) */
+#constellationCanvas{
+    position:fixed;
+    inset:0;
+    z-index:-2;          /* au-dessus du fond, derrière le contenu */
+    pointer-events:none;
+}
+
+/* CENTRAGE */
+.center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+
+/* 🔘 BOUTON ROND */
+#startBtn{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    border:none;
+    background:#ff4d6d;
+    color:white;
+    font-size:26px;
+    cursor:pointer;
+    transition:0.4s;
+}
+#startBtn:hover{
+    transform:scale(1.1);
+    box-shadow:0 0 25px #ff4d6d;
+}
+
+h2{font-size:50px;}
+p{font-size:28px;}
+
+/* 📸 CAPTCHA */
+#captcha{
+    display:none;
+    padding-top:40px;
+    height:100vh;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding-bottom:40px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,120px);
+    gap:15px;
+    justify-content:center;
+    margin-top:20px;
+    padding-bottom:10px;
+}
+
+.grid img{
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    border-radius:15px;
+    cursor:pointer;
+    border:3px solid transparent;
+    transition:0.3s;
+}
+.grid img:hover{ transform:scale(1.07); }
+
+.selected{
+    border:3px solid #ff4d6d;
+    box-shadow:0 0 20px #ff4d6d,0 0 40px #ff4d6d;
+    transform:scale(1.12);
+}
+
+#message{
+    margin-top:18px;
+    font-size:22px;
+    color:#ffd6e0;
+    min-height:28px;
+}
+
+#validateBtn{
+    margin-top:18px;
+    padding:12px 30px;
+    font-size:22px;
+    border-radius:30px;
+    border:none;
+    background:#ff4d6d;
+    color:white;
+    cursor:pointer;
+    transition:0.25s;
+}
+#validateBtn:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 18px #ff4d6d;
+}
+
+/* 🌹 ROSES */
+.rose{
+    position:absolute;
+    font-size:40px;
+    animation:grow 6s forwards;
+}
+@keyframes grow{
+    from{transform:scale(0);}
+    to{transform:scale(10);}
+}
+.explosion{ animation:explode 2s forwards; }
+@keyframes explode{
+    to{transform:scale(25);opacity:0;}
+}
+
+/* QUESTION + FINAL */
+#question,#final{display:none;}
+
+/* ✅ OUI + NON côte à côte */
+#questionButtons{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+    margin-top:18px;
+}
+
+#yesBtn,#noBtn{
+    padding:12px 25px;
+    font-size:24px;
+    border-radius:30px;
+    border:none;
+    cursor:pointer;
+    transition:transform 0.12s;
+}
+#yesBtn{ background:#ff4d6d; color:white; }
+#noBtn{ background:#444; color:white; }
+
+/* 💖 CŒURS */
+.heart{
+    position:fixed;
+    top:-10px;
+    font-size:24px;
+    animation:fall linear forwards;
+}
+@keyframes fall{
+    to{transform:translateY(110vh);opacity:0;}
+}
+
+/* ✍️ TEXTE FINAL */
+.typewriter{
+    font-size:38px;
+    line-height:1.9em;
+    white-space:pre-line;
+    color:#ffd6e0;
+}
+
+/* ===== LOADER MAGIQUE ===== */
+#loader{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    z-index:9999;
+}
+.loader-ring{
+    width:70px;
+    height:70px;
+    border:4px solid #ff4d6d;
+    border-radius:50%;
+    border-top:4px solid transparent;
+    animation:spin 1s linear infinite;
+}
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+/* ===== COMPTE À REBOURS CINÉMA ===== */
+#countdownOverlay{
+    position:fixed;
+    inset:0;
+    background:black;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    z-index:9998;
+}
+#countdownOverlay .ready{
+    font-size:48px;
+    color:#ffd6e0;
+    margin-bottom:18px;
+}
+#countdownOverlay .num{
+    font-size:90px;
+    color:white;
+    text-shadow:0 0 25px #ff4d6d;
+    animation:pulse 0.7s ease;
+}
+@keyframes pulse{
+    0%{transform:scale(0.85);opacity:0.4;}
+    60%{transform:scale(1.1);opacity:1;}
+    100%{transform:scale(1);opacity:1;}
+}
+
+/* ===== MESSAGE SECRET (3 étapes) ===== */
+#preQuestion{
+    display:none;
+    z-index:5;
+}
+#preQuestionText{
+    font-size:52px;
+    line-height:1.4em;
+    color:#ffd6e0;
+    text-shadow:0 0 18px rgba(255,77,109,0.6);
+    white-space:pre-line;
+}
+
+/* ===== CONFETTIS + FEUX D’ARTIFICE ===== */
+.confetti{
+    position:fixed;
+    top:-20px;
+    width:10px;
+    height:14px;
+    opacity:0.95;
+    border-radius:3px;
+    z-index:50;
+    animation:confettiFall linear forwards;
+}
+@keyframes confettiFall{
+    to{
+        transform:translateY(115vh) rotate(720deg);
+        opacity:0.9;
+    }
+}
+
+.burstHeart{
+    position:fixed;
+    font-size:26px;
+    z-index:60;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    animation:burst 900ms ease forwards;
+}
+@keyframes burst{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(0.7);}
+    20%{opacity:1;}
+    100%{opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.6);}
+}
+
+/* petit halo + vibration */
+body.flash::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle at center, rgba(255,77,109,0.35), transparent 60%);
+    z-index:40;
+    pointer-events:none;
+    animation:flashOut 700ms ease forwards;
+}
+@keyframes flashOut{
+    to{opacity:0;}
+}
+body.shake{
+    animation:shake 350ms ease;
+}
+@keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-6px);}
+    40%{transform:translateX(6px);}
+    60%{transform:translateX(-4px);}
+    80%{transform:translateX(4px);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="loader-ring"></div>
+    <p style="margin-top:20px;font-size:28px;">Un instant magique…</p>
+</div>
+
+<!-- COMPTE À REBOURS -->
+<div id="countdownOverlay">
+    <div class="ready">Prête ?</div>
+    <div class="num" id="countNum"></div>
+</div>
+
+<div class="background"></div>
+<canvas id="constellationCanvas"></canvas>
+
+<!-- INTRO -->
+<div id="intro" class="center">
+    <h2>Elise…</h2>
+    <p>Depuis le premier instant…</p>
+    <p>Quelque chose brille différemment.</p>
+    <button id="startBtn">Clique ici</button>
+</div>
+
+<!-- CAPTCHA -->
+<div id="captcha">
+    <h2>Petite vérification 😌</h2>
+    <p>Choisis les photos de la personne que tu acceptes comme ton copain.</p>
+
+    <div class="grid" id="grid"></div>
+
+    <button id="validateBtn" onclick="checkSelection()">Valider</button>
+    <div id="message"></div>
+</div>
+
+<!-- MESSAGE SECRET (3 étapes) -->
+<div id="preQuestion" class="center">
+    <div id="preQuestionText"></div>
+</div>
+
+<!-- QUESTION -->
+<div id="question" class="center">
+    <h2>Veux-tu être ma valentine ?</h2>
+    <div id="questionButtons">
+        <button id="yesBtn">Oui</button>
+        <button id="noBtn">Non</button>
+    </div>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="center">
+    <div id="finalText" class="typewriter"></div>
+</div>
+
+<script>
+/* ===== LOADER ===== */
+window.onload=()=>{
+    setTimeout(()=>{
+        document.getElementById("loader").style.display="none";
+    },2000);
+};
+
+/* ✨ ÉTOILES + CONSTELLATIONS */
+const stars = [];
+const STAR_COUNT = 150;
+
+for(let i=0;i<STAR_COUNT;i++){
+    const x = Math.random()*window.innerWidth;
+    const y = Math.random()*window.innerHeight;
+
+    let star=document.createElement("div");
+    star.className="star";
+    star.style.left=x+"px";
+    star.style.top=y+"px";
+    star.style.animationDuration=(Math.random()*3+2)+"s";
+    document.body.appendChild(star);
+
+    stars.push({ x, y, el: star });
+}
+
+const canvas = document.getElementById("constellationCanvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", ()=>{
+    resizeCanvas();
+    // on “recale” les étoiles sur l’écran après resize
+    stars.forEach(s=>{
+        s.x = Math.random()*window.innerWidth;
+        s.y = Math.random()*window.innerHeight;
+        s.el.style.left = s.x+"px";
+        s.el.style.top = s.y+"px";
+    });
+});
+resizeCanvas();
+
+function drawConstellations(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const maxDist = 140; // distance de connexion
+    for(let i=0;i<stars.length;i++){
+        for(let j=i+1;j<stars.length;j++){
+            const dx = stars[i].x - stars[j].x;
+            const dy = stars[i].y - stars[j].y;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if(d < maxDist){
+                const a = (1 - d/maxDist) * 0.35; // opacité selon distance
+                ctx.strokeStyle = `rgba(255, 214, 224, ${a})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(stars[i].x, stars[i].y);
+                ctx.lineTo(stars[j].x, stars[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(drawConstellations);
+}
+drawConstellations();
+
+/* PHOTOS */
+const correctPhotos=["photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg"];
+const allPhotos=[
+    "photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg",
+    "neutre1.jpg","neutre2.jpg","neutre3.jpg","neutre4.jpg","neutre5.jpg"
+];
+
+let selected=[];
+
+const intro=document.getElementById("intro");
+const captcha=document.getElementById("captcha");
+const grid=document.getElementById("grid");
+const messageEl=document.getElementById("message");
+
+document.getElementById("startBtn").onclick=()=>{
+    intro.style.display="none";
+    captcha.style.display="block";
+    messageEl.textContent="";
+    generateGrid();
+};
+
+function generateGrid(){
+    grid.innerHTML="";
+    selected=[];
+    let shuffled=[...allPhotos].sort(()=>Math.random()-0.5);
+
+    shuffled.forEach(photo=>{
+        let img=document.createElement("img");
+        img.src=photo;
+
+        img.onclick=()=>{
+            if(selected.includes(photo)){
+                selected=selected.filter(p=>p!==photo);
+                img.classList.remove("selected");
+            }else if(selected.length<4){
+                selected.push(photo);
+                img.classList.add("selected");
+            }
+        };
+        grid.appendChild(img);
+    });
+}
+
+function checkSelection(){
+    if(selected.length!==4){
+        messageEl.textContent="Il faut en choisir exactement 4 😉";
+        return;
+    }
+
+    let correct=selected.every(p=>correctPhotos.includes(p));
+
+    if(correct){
+        captcha.style.display="none";
+        runCountdownThenRoses();     // ✅ nouveau : compte à rebours ciné
+    }else{
+        messageEl.textContent="Hmm… ton cœur hésite 😏 recommence.";
+        generateGrid();
+    }
+}
+
+/* ===== COMPTE À REBOURS “Prête ? 3…2…1…” ===== */
+function runCountdownThenRoses(){
+    const overlay = document.getElementById("countdownOverlay");
+    const numEl = document.getElementById("countNum");
+
+    overlay.style.display="flex";
+    numEl.textContent="";
+    // 1 sec “Prête ?” (écran noir)
+    setTimeout(()=>{
+        let n = 3;
+        const tick = ()=>{
+            numEl.textContent = n;
+            numEl.style.animation="none";
+            // relance l’anim pulse
+            void numEl.offsetWidth;
+            numEl.style.animation="";
+            if(n===1){
+                setTimeout(()=>{
+                    overlay.style.display="none";
+                    startCinematic(); // ✅ puis roses comme avant
+                },650);
+            }else{
+                n--;
+                setTimeout(tick,650);
+            }
+        };
+        tick();
+    },1000);
+}
+
+/* 🌹 ROSES (inchangé) */
+function startCinematic(){
+    let count=0;
+    const interval=setInterval(()=>{
+        const rose=document.createElement("div");
+        rose.className="rose";
+        rose.innerHTML="🌹";
+        rose.style.left=Math.random()*window.innerWidth+"px";
+        rose.style.top=Math.random()*window.innerHeight+"px";
+        document.body.appendChild(rose);
+        count++;
+        if(count>80){
+            clearInterval(interval);
+            setTimeout(explodeRoses,6000);
+        }
+    },80);
+}
+
+function explodeRoses(){
+    document.querySelectorAll(".rose").forEach(r=>r.classList.add("explosion"));
+    setTimeout(()=>{
+        document.querySelectorAll(".rose").forEach(r=>r.remove());
+        runPreQuestionSequence();  // ✅ nouveau : message secret en 3 étapes
+    },2000);
+}
+
+/* ===== MESSAGE SECRET EN 3 ÉTAPES ===== */
+function runPreQuestionSequence(){
+    const pre = document.getElementById("preQuestion");
+    const txt = document.getElementById("preQuestionText");
+
+    const steps = [
+        "Je dois te dire un truc…",
+        "Je le pense depuis longtemps…",
+        "Et j’ai envie de te le demander, vraiment."
+    ];
+
+    pre.style.display="block";
+    txt.textContent="";
+
+    let idx = 0;
+
+    const typeStep = (line)=>{
+        txt.textContent="";
+        let i=0;
+        const write = ()=>{
+            if(i<line.length){
+                txt.textContent += line.charAt(i);
+                i++;
+                setTimeout(write,55);
+            }else{
+                setTimeout(nextStep,700);
+            }
+        };
+        write();
+    };
+
+    const nextStep = ()=>{
+        idx++;
+        if(idx < steps.length){
+            typeStep(steps[idx]);
+        }else{
+            // puis question
+            setTimeout(()=>{
+                pre.style.display="none";
+                document.getElementById("question").style.display="block";
+            },450);
+        }
+    };
+
+    typeStep(steps[0]);
+}
+
+/* ✅ OUI et NON côte à côte + NON fait grandir OUI */
+const noBtn=document.getElementById("noBtn");
+const yesBtn=document.getElementById("yesBtn");
+let yesScale=1;
+
+noBtn.addEventListener("click", ()=>{
+    yesScale += 0.2;
+    yesBtn.style.transform = `scale(${yesScale})`;
+});
+
+yesBtn.onclick=showFinal;
+
+/* 💖 FINAL */
+function showFinal(){
+    document.getElementById("question").style.display="none";
+    document.getElementById("final").style.display="block";
+
+    launchCelebration();  // ✅ nouveau : confettis + burst + flash + shake
+    typeWriter();
+    startHearts();
+}
+
+/* ===== CONFETTIS / FEUX D’ARTIFICE ===== */
+function launchCelebration(){
+    // flash + petite vibration
+    document.body.classList.add("flash","shake");
+    setTimeout(()=>document.body.classList.remove("shake"), 380);
+    setTimeout(()=>document.body.classList.remove("flash"), 720);
+
+    // confettis (couleurs en inline, simple)
+    const colors = ["#ff4d6d","#ffd6e0","#ffffff","#ff9fb2","#c77dff"];
+    for(let i=0;i<140;i++){
+        const c = document.createElement("div");
+        c.className="confetti";
+        c.style.left = Math.random()*window.innerWidth + "px";
+        c.style.background = colors[Math.floor(Math.random()*colors.length)];
+        c.style.width = (6 + Math.random()*10) + "px";
+        c.style.height = (10 + Math.random()*14) + "px";
+        c.style.animationDuration = (2.5 + Math.random()*2.5) + "s";
+        c.style.animationDelay = (Math.random()*0.35) + "s";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(), 6000);
+    }
+
+    // burst de cœurs depuis le centre
+    for(let i=0;i<22;i++){
+        const h = document.createElement("div");
+        h.className="burstHeart";
+        h.textContent = "❤️";
+        const dx = (Math.random()*520 - 260) + "px";
+        const dy = (Math.random()*420 - 210) + "px";
+        h.style.setProperty("--dx", dx);
+        h.style.setProperty("--dy", dy);
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(), 1200);
+    }
+}
+
+/* Texte final (inchangé) */
+function typeWriter(){
+    const text=
+`Je t'aime mon organe,
+Je t'aime mon coffre,
+Je t'aime sentiment.
+
+
+Je t'aime Elise, mon amoureuse, ma princesse adorée, celle à qui tout mon cœur appartient. ❤️`;
+
+    document.getElementById("finalText").innerHTML=""; // ✅ reset (au cas où)
+    let i=0;
+    function write(){
+        if(i<text.length){
+            document.getElementById("finalText").innerHTML+=text.charAt(i);
+            i++;
+            setTimeout(write,55);
+        }
+    }
+    write();
+}
+
+function startHearts(){
+    setInterval(()=>{
+        const h=document.createElement("div");
+        h.className="heart";
+        h.innerHTML="❤️";
+        h.style.left=Math.random()*window.innerWidth+"px";
+        h.style.animationDuration=(Math.random()*4+3)+"s";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),7000);
+    },150);
+}
+</script>
+
+</body>
+</html>
+
